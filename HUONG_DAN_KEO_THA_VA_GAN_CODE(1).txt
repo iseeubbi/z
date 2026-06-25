@@ -1,0 +1,591 @@
+﻿HƯỚNG DẪN KÉO THẢ + GẮN CODE CHO 8 BÀI WINFORMS - KHÔNG DATABASE
+==================================================
+
+I. BỘ SOURCE NÀY KHÁC BẢN CODE-ONLY NHƯ THẾ NÀO?
+--------------------------------------------------
+- Mỗi Form được tách thành 2 phần đúng kiểu WinForms:
+  1. MainForm.Designer.cs: chứa các control do giao diện kéo thả sinh ra.
+  2. MainForm.cs: chỉ chứa xử lý sự kiện, kiểm tra dữ liệu, CRUD, tính toán và lưu dữ liệu.
+- Vì vậy có thể mở MainForm.cs bằng View Designer, kéo control, di chuyển, đổi kích thước hoặc thêm ảnh.
+- Khi tự dựng lại trong phòng thi, chỉ cần kéo đúng loại control và đặt đúng thuộc tính Name như tài liệu này. Sau đó chép phần xử lý trong MainForm.cs.
+- Không nên sửa trực tiếp MainForm.Designer.cs khi làm bài thi. Hãy sửa qua cửa sổ Designer và Properties.
+
+II. CÁCH MỞ VÀ CHẠY SOURCE CÓ SẴN
+----------------------------------
+1. Mở Visual Studio.
+2. File -> Open -> Project/Solution.
+3. Chọn WinForms8Bai.sln.
+4. Trong Solution Explorer, bấm chuột phải project cần chạy -> Set as Startup Project.
+5. Bấm đúp MainForm.cs -> chọn View Designer để xem giao diện kéo thả.
+6. Nhấn F5.
+
+Nếu Designer không hiện:
+- Bấm chuột phải MainForm.cs -> View Designer.
+- Kiểm tra MainForm.cs và MainForm.Designer.cs nằm lồng vào nhau trong Solution Explorer.
+- Clean Solution rồi Rebuild Solution.
+- Toàn bộ 8 bài không dùng SQL Server, LocalDB hoặc MySQL.
+
+III. QUY TRÌNH TỰ LÀM TỪ ĐẦU TRONG PHÒNG THI
+---------------------------------------------
+Bước 1: Tạo project
+- Create a new project.
+- Chọn Windows Forms App (.NET Framework), ngôn ngữ C#.
+- Chọn .NET Framework 4.8.
+- Đổi Form1 thành MainForm nếu muốn sử dụng nguyên code trong bộ source.
+
+Bước 2: Kéo thả giao diện
+- Mở Toolbox bằng Ctrl + Alt + X.
+- Kéo Label, TextBox, ComboBox, DateTimePicker, NumericUpDown, Button, RadioButton, DataGridView...
+- Chọn từng control và đặt thuộc tính Name đúng tuyệt đối theo bảng của từng bài.
+- Thuộc tính Text chỉ là chữ hiển thị; Name mới là tên dùng trong code.
+
+Bước 3: Cấu hình DataGridView chung
+- Name: dgv
+- Anchor: Top, Bottom, Left, Right hoặc Dock = Fill.
+- ReadOnly = True.
+- AllowUserToAddRows = False.
+- AllowUserToDeleteRows = False.
+- MultiSelect = False.
+- SelectionMode = FullRowSelect.
+- AutoSizeColumnsMode = Fill.
+- Sự kiện CellClick gắn đúng hàm Dgv_CellClick.
+
+Bước 4: Gắn sự kiện
+- Chọn control.
+- Mở Properties.
+- Bấm biểu tượng tia sét Events.
+- Tại Click, SelectedIndexChanged, KeyPress, TextChanged, ValueChanged hoặc CellClick, nhập đúng tên hàm ở bảng hướng dẫn.
+- Không tạo hai hàm trùng tên.
+
+Bước 5: Chép code
+- MainForm.Designer.cs được sinh từ kéo thả, không cần chép bằng tay.
+- Mở MainForm.cs và chép phần code xử lý từ project mẫu.
+- Giữ nguyên constructor có dòng InitializeComponent().
+- Thêm XmlTableStore.cs nếu đề yêu cầu đóng chương trình rồi mở lại vẫn còn dữ liệu.
+- Không cần Database.cs, App.config hoặc connection string.
+
+Bước 6: Kiểm tra trước khi nộp
+- Nhập thiếu dữ liệu có báo lỗi.
+- Nhập chữ vào ô chỉ nhận số bị chặn.
+- Chọn ComboBox cha thì ComboBox con đổi.
+- Bấm một dòng DataGridView thì dữ liệu đổ lên control.
+- Thêm, sửa, xóa, reset chạy đúng.
+- Đóng và mở chương trình, dữ liệu vẫn còn nếu đề yêu cầu lưu.
+
+IV. THUỘC TÍNH GIAO DIỆN CHUNG THƯỜNG ĐƯỢC CHẤM
+------------------------------------------------
+Form:
+- StartPosition = CenterScreen.
+- Text = đúng tiêu đề đề thi, thêm Họ tên - Mã SV.
+- MinimumSize đặt hợp lý để khi thu nhỏ không vỡ giao diện.
+
+TextBox chỉ hiển thị:
+- ReadOnly = True.
+- Không dùng Enabled = False nếu đề vẫn muốn chữ hiển thị rõ.
+
+ComboBox chỉ được chọn:
+- DropDownStyle = DropDownList.
+
+Ngày tháng:
+- DateTimePicker.Format = Short.
+
+Phóng to/thu nhỏ:
+- DataGridView dùng Anchor bốn phía.
+- Các TextBox dài dùng Anchor Left, Top, Right nếu cần.
+
+==================================================
+BÀI 1 - QUẢN LÝ THUÊ TRUYỆN TRANH
+==================================================
+
+1. Bố cục kéo thả đề nghị
+- Phía trên: Label tiêu đề.
+- Bên trái hoặc bên trên: vùng thông tin khách và truyện.
+- Bên dưới: DataGridView chiếm phần lớn Form.
+
+2. Control phải kéo và đặt Name
+- TextBox txtTenKhach: nhập tên khách.
+- TextBox txtSoDienThoai: nhập số điện thoại.
+- ComboBox cboTenTruyen: chọn truyện.
+- TextBox txtDonGia: hiển thị đơn giá/ngày, ReadOnly = True.
+- DateTimePicker dtpNgayMuon: ngày mượn, Format = Short.
+- DateTimePicker dtpNgayTra: ngày trả, Format = Short.
+- Button btnMuon: Text = Mượn truyện.
+- Button btnTra: Text = Trả truyện.
+- DataGridView dgv.
+
+3. Sự kiện phải gắn
+- cboTenTruyen.SelectedIndexChanged -> CboTenTruyen_SelectedIndexChanged
+- txtSoDienThoai.KeyPress -> OnlyDigits_KeyPress
+- btnMuon.Click -> BtnMuon_Click
+- btnTra.Click -> BtnTra_Click
+- dgv.CellClick -> Dgv_CellClick
+
+4. Luồng xử lý
+- Chọn tên truyện: tra Dictionary bangGia và đưa giá vào txtDonGia.
+- Mượn truyện: kiểm tra tên khách, số điện thoại, tên truyện; thêm dòng có Ngày trả trống, Thành tiền trống, Ghi chú = "chưa trả".
+- CellClick: lưu RowIndex và đổ Tên khách, SĐT, Tên truyện, Ngày mượn lên Form.
+- Trả truyện: lấy ngày trả, kiểm tra không nhỏ hơn ngày mượn, tính số ngày và thành tiền.
+- Công thức trong source: số ngày tối thiểu là 1; Thành tiền = số ngày * đơn giá/ngày.
+- Sau trả: cập nhật Ngày trả, Thành tiền và xóa nội dung Ghi chú.
+- Dữ liệu lưu vào thue_truyen.xml.
+
+5. File cần dùng
+- MainForm.cs
+- MainForm.Designer.cs
+- XmlTableStore.cs
+
+==================================================
+BÀI 2 - HÓA ĐƠN BÁN MÁY TÍNH
+==================================================
+
+1. Control phải kéo
+- RadioButton radDeBan: Text = Để bàn, Checked = True.
+- RadioButton radXachTay: Text = Xách tay.
+- TextBox txtDonGia.
+- TextBox txtMaHoaDon.
+- TextBox txtTenKhach.
+- DateTimePicker dtpNgayBan, Format = Short.
+- TextBox txtTenMay.
+- NumericUpDown nudSoLuong, Minimum = 1, Maximum = 100, Value = 1.
+- Button btnThem, btnSua, btnXoa, btnDong.
+- DataGridView dgv.
+
+2. Sự kiện
+- txtDonGia.KeyPress -> OnlyDigits_KeyPress
+- btnThem.Click -> BtnThem_Click
+- btnSua.Click -> BtnSua_Click
+- btnXoa.Click -> BtnXoa_Click
+- btnDong.Click -> BtnDong_Click
+- dgv.CellClick -> Dgv_CellClick
+
+3. Thuộc tính đặc biệt
+- Form.AcceptButton = btnThem để nhấn Enter gọi nút Thêm.
+- DataGridView áp dụng cấu hình chung.
+
+4. Luồng xử lý
+- Đơn giá phải là số nguyên dương.
+- Mã hóa đơn không được trùng.
+- Thành tiền = Đơn giá * Số lượng.
+- CellClick đổ toàn bộ thông tin dòng lên control để sửa hoặc xóa.
+- Nút Sửa cập nhật đúng dòng đang chọn.
+- Nút Xóa hỏi xác nhận.
+- Dữ liệu lưu vào hoa_don_may_tinh.xml.
+
+==================================================
+BÀI 3 - QUẢN LÝ QUÁN INTERNET
+==================================================
+
+1. Bố cục
+- Bên trái: 6 Button đại diện 6 máy.
+- Bên phải: máy đang chọn, giờ vào, giờ ra, tổng tiền, Thanh toán, Mở bảng kê.
+
+2. Control
+- Button btnMay1, btnMay2, btnMay3, btnMay4, btnMay5, btnMay6.
+- Mỗi nút đặt Tag lần lượt: Máy 1, Máy 2, ..., Máy 6.
+- TextBox txtMay, ReadOnly = True.
+- TextBox txtGioVao.
+- TextBox txtGioRa.
+- TextBox txtTongTien, ReadOnly = True.
+- Button btnThanhToan.
+- Button btnThongKe.
+
+3. Sự kiện
+- Cả 6 nút máy Click -> Machine_Click.
+- txtGioVao.KeyPress -> OnlyInteger_KeyPress.
+- txtGioRa.KeyPress -> OnlyInteger_KeyPress.
+- txtGioVao.TextChanged -> Time_TextChanged.
+- txtGioRa.TextChanged -> Time_TextChanged.
+- btnThanhToan.Click -> BtnThanhToan_Click.
+- btnThongKe.Click -> BtnThongKe_Click.
+
+4. Luồng xử lý
+- Máy trống màu xanh, máy đang chọn/sử dụng màu đỏ.
+- Không cho mở lại máy đang bận.
+- Giờ vào và giờ ra phải là số nguyên.
+- Giờ vào từ 0 đến 23, giờ ra từ 0 đến 24, giờ ra lớn hơn giờ vào.
+- Tổng tiền = (Giờ ra - Giờ vào) * 5.000.
+- Thanh toán xong: ghi lịch sử, đổi máy về trạng thái trống, làm sạch control.
+- Nút Mở bảng kê mở StatisticsForm hiển thị lịch sử.
+- Dữ liệu lưu vào internet_sessions.xml.
+
+5. Form phụ
+- StatisticsForm chỉ cần DataGridView tên dgv.
+- ReadOnly = True, AllowUserToAddRows = False, AutoSizeColumnsMode = Fill.
+
+==================================================
+BÀI 4 - QUẢN LÝ SINH VIÊN KHÔNG KẾT NỐI DATABASE
+==================================================
+
+1. Control MainForm cần kéo
+- ComboBox cboKhoa.
+- ComboBox cboLop.
+- TextBox txtMaSV.
+- TextBox txtHoTen.
+- DateTimePicker dtpNgaySinh, Format = Short, Value ban đầu = 01/01/2000.
+- ComboBox cboNoiSinh.
+- RadioButton radNam, Checked = True.
+- RadioButton radNu.
+- Button btnThem, btnSua, btnXoa, btnLoc.
+- DataGridView dgv.
+
+2. Sự kiện MainForm phải gắn
+- cboKhoa.SelectedIndexChanged -> CboKhoa_SelectedIndexChanged.
+- dtpNgaySinh.ValueChanged -> DtpNgaySinh_ValueChanged.
+- btnThem.Click -> BtnThem_Click.
+- btnSua.Click -> BtnSua_Click.
+- btnXoa.Click -> BtnXoa_Click.
+- btnLoc.Click -> BtnLoc_Click.
+- dgv.CellClick -> Dgv_CellClick.
+
+3. Danh sách Khoa - Lớp
+- Dùng Dictionary<string, string[]> facultyClasses.
+- Khi chọn Khoa: xóa Items của cboLop, sau đó nạp các lớp thuộc khoa vừa chọn.
+- cboKhoa, cboLop, cboNoiSinh đặt DropDownStyle = DropDownList.
+
+4. Kiểm tra ngày sinh
+- Điều kiện đủ 18 tuổi: dtpNgaySinh.Value.Date <= DateTime.Today.AddYears(-18).
+- ValueChanged dùng để cảnh báo sớm.
+- ValidateInput tiếp tục chặn Thêm/Sửa nếu sinh viên chưa đủ 18 tuổi.
+
+5. Tạo DataTable thay Database
+Trong MainForm.cs tạo bảng:
+
+private DataTable CreateTable()
+{
+    DataTable table = new DataTable("Students");
+    table.Columns.Add("STT", typeof(int));
+    table.Columns.Add("Mã SV", typeof(string));
+    table.Columns.Add("Họ tên SV", typeof(string));
+    table.Columns.Add("Khoa", typeof(string));
+    table.Columns.Add("Lớp", typeof(string));
+    table.Columns.Add("Ngày sinh", typeof(DateTime));
+    table.Columns.Add("Nơi sinh", typeof(string));
+    table.Columns.Add("Giới tính", typeof(string));
+    return table;
+}
+
+Sau đó:
+- students = CreateTable();
+- dgv.DataSource = students;
+- Thêm bằng students.Rows.Add(...).
+- Sửa bằng DataRow row = students.Rows[selectedIndex].
+- Xóa bằng students.Rows.RemoveAt(selectedIndex).
+- Không dùng SqlConnection, SqlCommand, SqlDataAdapter.
+
+6. CellClick
+- Kiểm tra e.RowIndex < 0.
+- Lưu selectedIndex = e.RowIndex.
+- Lấy DataRow tương ứng và đưa dữ liệu lên các control.
+- Chọn Khoa trước rồi mới chọn Lớp vì cboLop phụ thuộc cboKhoa.
+
+7. Chống trùng mã sinh viên
+- Duyệt toàn bộ students.Rows.
+- Khi Thêm: kiểm tra mọi dòng.
+- Khi Sửa: bỏ qua selectedIndex để không tự báo trùng với chính dòng đang sửa.
+
+8. Form Lọc
+Kéo:
+- TextBox txtMaSV.
+- ComboBox cboNoiSinh.
+- ComboBox cboGioiTinh.
+- Button btnSearch.
+- Button btnClose.
+- DataGridView dgv.
+
+Sự kiện:
+- btnSearch.Click -> BtnSearch_Click.
+- btnClose.Click -> BtnClose_Click.
+
+Cách lọc:
+- Truyền DataTable từ MainForm sang FilterForm qua constructor.
+- Tạo DataView view = new DataView(sourceTable).
+- Ghép điều kiện vào view.RowFilter.
+- Gán dgv.DataSource = view.
+
+9. Lưu dữ liệu không dùng Database
+- XmlTableStore.Save(students, "sinh_vien.xml").
+- Khi mở Form: XmlTableStore.Load(...) nếu chưa có file thì CreateTable().
+- File sinh_vien.xml nằm cạnh file chạy chương trình.
+
+==================================================
+BÀI 5 - BÁN HÀNG, TÍNH TIỀN TRẢ LẠI
+==================================================
+
+1. Control
+- ComboBox cboMatHang, DropDownStyle = DropDownList.
+- TextBox txtDonGia, ReadOnly = True.
+- NumericUpDown nudSoLuong, Minimum = 1.
+- Button btnThem.
+- Button btnXoa.
+- DataGridView dgv.
+- TextBox txtTongTien, ReadOnly = True.
+- TextBox txtKhachDua.
+- TextBox txtTraLai, ReadOnly = True.
+- Button btnHoanThanh.
+
+2. Sự kiện
+- cboMatHang.SelectedIndexChanged -> CboMatHang_SelectedIndexChanged.
+- txtKhachDua.KeyPress -> OnlyDigits_KeyPress.
+- txtKhachDua.TextChanged -> TxtKhachDua_TextChanged.
+- btnThem.Click -> BtnThem_Click.
+- btnXoa.Click -> BtnXoa_Click.
+- btnHoanThanh.Click -> BtnHoanThanh_Click.
+
+3. Luồng xử lý
+- Chọn mặt hàng -> hiện đơn giá.
+- Thêm -> thêm chi tiết vào DataGridView.
+- Thành tiền từng dòng = đơn giá * số lượng.
+- Tổng tiền = tổng cột Thành tiền.
+- Tiền trả lại = tiền khách đưa - tổng tiền.
+- Không cho hoàn thành nếu khách đưa thiếu hoặc đơn hàng rỗng.
+- Khi hoàn thành, ghi từng chi tiết vào lịch sử XML rồi tạo đơn mới.
+- File lưu: lich_su_ban_hang.xml.
+
+==================================================
+BÀI 6 - CỬA HÀNG HOA QUẢ KHÔNG DATABASE + CONTEXTMENUSTRIP
+==================================================
+
+1. Control cần kéo
+- Button btnTaoDon.
+- TextBox txtTenKhach.
+- ComboBox cboLoaiHang.
+- ComboBox cboTenHang.
+- NumericUpDown nudSoLuong.
+- TextBox txtDonGia, ReadOnly = True.
+- Button btnThem, Text = >>.
+- Button btnXoa, Text = <<.
+- TextBox txtTongTien, ReadOnly = True.
+- Button btnThanhToan.
+- DataGridView dgv.
+- ContextMenuStrip colorMenu.
+- ToolStripMenuItem menuDoiMau, Text = Đổi màu.
+
+2. Sự kiện
+- btnTaoDon.Click -> BtnTaoDon_Click.
+- cboLoaiHang.SelectedIndexChanged -> CboLoaiHang_SelectedIndexChanged.
+- cboTenHang.SelectedIndexChanged -> CboTenHang_SelectedIndexChanged.
+- btnThem.Click -> BtnThem_Click.
+- btnXoa.Click -> BtnXoa_Click.
+- btnThanhToan.Click -> BtnThanhToan_Click.
+- menuDoiMau.Click -> ChangeColor_Click.
+
+3. ComboBox phụ thuộc
+- Dictionary categoryProducts lưu Loại hàng -> danh sách Tên hàng.
+- Dictionary prices lưu Tên hàng -> Đơn giá.
+- Chọn loại hàng thì nạp lại cboTenHang.
+- Chọn tên hàng thì đưa giá vào txtDonGia.
+
+4. DataTable đơn hàng hiện tại
+Tạo các cột:
+- STT.
+- Tên hàng.
+- Số lượng.
+- Đơn giá.
+- Thành tiền.
+
+Luồng xử lý:
+- BtnThem: số lượng * đơn giá, sau đó currentOrder.Rows.Add(...).
+- BtnXoa: xóa CurrentRow rồi đánh lại STT.
+- Tổng tiền: duyệt currentOrder.Rows và cộng cột Thành tiền.
+- dgv.DataSource = currentOrder.
+
+5. ContextMenuStrip đổi màu
+Cách kéo thả:
+- Kéo ContextMenuStrip từ Toolbox xuống Form.
+- Name = colorMenu.
+- Thêm ToolStripMenuItem, Text = Đổi màu, Name = menuDoiMau.
+- Gắn menuDoiMau.Click -> ChangeColor_Click.
+- Có thể đặt ContextMenuStrip = colorMenu cho từng control trong Properties.
+- Source mẫu dùng AttachContextMenu(this) để tự gắn cho toàn bộ control.
+- colorMenu.SourceControl cho biết control vừa được bấm chuột phải.
+
+6. Thanh toán không dùng Database
+- Kiểm tra tên khách không rỗng.
+- Kiểm tra currentOrder có ít nhất một dòng.
+- Tạo mã đơn bằng thời gian hiện tại.
+- Chép từng dòng của currentOrder sang DataTable orderHistory.
+- orderHistory có các cột: Mã đơn, Ngày thanh toán, Tên khách, Tên hàng, Số lượng, Đơn giá, Thành tiền, Tổng đơn.
+- Gọi XmlTableStore.Save(orderHistory, "lich_su_hoa_qua.xml").
+- Sau khi lưu thành công gọi NewOrder().
+
+7. Nút Tạo đơn hàng
+- Nếu đơn hiện tại đang có chi tiết thì hỏi xác nhận.
+- Tạo DataTable mới cho currentOrder.
+- Xóa tên khách, ComboBox, đơn giá, tổng tiền.
+- Không xóa file lịch sử đã thanh toán.
+
+==================================================
+BÀI 7 - QUẢN LÝ PHÒNG KHÁCH SẠN
+==================================================
+
+1. Control
+- DataGridView dgv.
+- TextBox txtTenPhong.
+- ComboBox cboLoaiPhong, Items = A, B, C, DropDownStyle = DropDownList.
+- TextBox txtDonGia, ReadOnly = True.
+- TextBox txtGhiChu.
+- Button btnThem, btnSua, btnXoa, btnReset.
+
+2. Sự kiện
+- cboLoaiPhong.SelectedIndexChanged -> CboLoaiPhong_SelectedIndexChanged.
+- dgv.CellClick -> Dgv_CellClick.
+- btnThem.Click -> BtnThem_Click.
+- btnSua.Click -> BtnSua_Click.
+- btnXoa.Click -> BtnXoa_Click.
+- btnReset.Click -> BtnReset_Click.
+
+3. Phím tắt
+- Form.AcceptButton = btnThem.
+- Form.CancelButton = btnReset.
+- Enter thực hiện Thêm, Esc thực hiện Reset.
+
+4. Giá phòng
+- A = 800.000.
+- B = 600.000.
+- C = 400.000.
+- Chọn loại phòng sẽ tự điền đơn giá.
+
+5. CRUD
+- Không cho thêm tên phòng trùng.
+- CellClick đổ dữ liệu lên control.
+- Sửa kiểm tra trùng nhưng bỏ qua chính dòng đang sửa.
+- Xóa hỏi xác nhận.
+- Dữ liệu lưu vào phong_khach_san.xml.
+
+==================================================
+BÀI 8 - QUẢN LÝ SINH VIÊN KHÔNG DATABASE (BẢN DỰ PHÒNG)
+==================================================
+
+Giao diện và sự kiện MainForm giống Bài 4:
+- cboKhoa, cboLop, txtMaSV, txtHoTen, dtpNgaySinh, cboNoiSinh.
+- radNam, radNu.
+- btnThem, btnSua, btnXoa, btnLoc.
+- dgv.
+
+Sự kiện:
+- cboKhoa.SelectedIndexChanged -> CboKhoa_SelectedIndexChanged.
+- dtpNgaySinh.ValueChanged -> DtpNgaySinh_ValueChanged.
+- btnThem.Click -> BtnThem_Click.
+- btnSua.Click -> BtnSua_Click.
+- btnXoa.Click -> BtnXoa_Click.
+- btnLoc.Click -> BtnLoc_Click.
+- dgv.CellClick -> Dgv_CellClick.
+
+Khác Bài 4:
+- Dữ liệu nằm trong DataTable tại RAM.
+- XmlTableStore lưu DataTable thành sinh_vien_khong_database.xml.
+- Lọc dùng DataView.RowFilter, không cần truy vấn Database.
+- Form Lọc gồm txtMaSV, cboNoiSinh, cboGioiTinh, btnTim và dgv.
+- btnTim.Click -> BtnTim_Click.
+
+==================================================
+TEMPLATE BIẾN THỂ - DÙNG ĐỂ ĐỔI NHANH THEO ĐỀ
+==================================================
+
+Control mẫu:
+- txtMa, txtTen.
+- cboNhom, cboLoai: mô hình ComboBox cha-con.
+- nudSoLuong.
+- txtDonGia.
+- txtThanhTien, ReadOnly = True.
+- dtpNgay.
+- btnThem, btnSua, btnXoa, btnReset.
+- dgv.
+
+Sự kiện:
+- cboNhom.SelectedIndexChanged -> CboNhom_SelectedIndexChanged.
+- cboLoai.SelectedIndexChanged -> CboLoai_SelectedIndexChanged.
+- nudSoLuong.ValueChanged -> NudSoLuong_ValueChanged.
+- txtDonGia.KeyPress -> OnlyDigits_KeyPress.
+- txtDonGia.TextChanged -> TxtDonGia_TextChanged.
+- btnThem.Click -> BtnThem_Click.
+- btnSua.Click -> BtnSua_Click.
+- btnXoa.Click -> BtnXoa_Click.
+- btnReset.Click -> BtnReset_Click.
+- dgv.CellClick -> Dgv_CellClick.
+
+Cách đổi sang đề khác:
+1. Đổi Text của Label và Button trước.
+2. Có thể giữ nguyên Name để không phải sửa code.
+3. Đổi tên cột trong CreateTable.
+4. Sửa dữ liệu ở SeedDemoData.
+5. Sửa ValidateInput theo yêu cầu đề.
+6. Sửa công thức trong CalculateAmount.
+7. Nếu đề yêu cầu lưu lâu dài, giữ XmlTableStore; nếu không cần thì có thể bỏ các lệnh Save/Load.
+
+==================================================
+MẪU CELLCLICK CHUNG
+==================================================
+
+private void Dgv_CellClick(object sender, DataGridViewCellEventArgs e)
+{
+    if (e.RowIndex < 0) return;
+
+    selectedIndex = e.RowIndex;
+    DataGridViewRow row = dgv.Rows[e.RowIndex];
+
+    txtMa.Text = Convert.ToString(row.Cells["Mã"].Value);
+    txtTen.Text = Convert.ToString(row.Cells["Tên"].Value);
+}
+
+Lưu ý:
+- Luôn kiểm tra e.RowIndex < 0 vì người dùng có thể bấm tiêu đề cột.
+- Nếu DataSource là DataTable và thứ tự DataGridView giống DataTable, có thể lấy table.Rows[e.RowIndex].
+- Nếu DataGridView đang lọc/sắp xếp, nên đọc trực tiếp row.Cells thay vì table.Rows[e.RowIndex].
+
+==================================================
+MẪU CHỈ CHO NHẬP SỐ
+==================================================
+
+private void OnlyDigits_KeyPress(object sender, KeyPressEventArgs e)
+{
+    if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+        e.Handled = true;
+}
+
+==================================================
+MẪU TRY-CATCH CHO NÚT THÊM
+==================================================
+
+private void BtnThem_Click(object sender, EventArgs e)
+{
+    try
+    {
+        if (!ValidateInput()) return;
+
+        // Thêm dòng vào DataTable tại đây.
+        MessageBox.Show("Thêm thành công");
+    }
+    catch (Exception ex)
+    {
+        MessageBox.Show("Lỗi: " + ex.Message);
+    }
+}
+
+==================================================
+CHECKLIST 75 PHÚT
+==================================================
+
+0-15 phút:
+- Tạo project, kéo control, đặt Name.
+- Cấu hình Form và DataGridView.
+
+15-25 phút:
+- Tạo DataTable và gán vào DataGridView.
+- Nạp ComboBox và giá mẫu.
+
+25-45 phút:
+- Làm Thêm và CellClick trước.
+- Sau đó làm Sửa, Xóa, Reset.
+
+45-60 phút:
+- Làm yêu cầu riêng: tính tiền, tuổi, ComboBox cha-con, lọc, ContextMenuStrip.
+
+60-70 phút:
+- Lưu XML nếu đề yêu cầu giữ dữ liệu.
+- Bọc try-catch.
+
+70-75 phút:
+- Test dữ liệu rỗng, dữ liệu sai, bấm tiêu đề DataGridView, bấm nút nhiều lần.
+- Sửa tiêu đề Họ tên - Mã SV.
+- Build Solution và chạy lần cuối.
